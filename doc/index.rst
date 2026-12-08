@@ -46,7 +46,7 @@ When the command ends, its output is shown: the standard output in blue, and the
   So ``cd``, ``export`` and variables don't last to the next command: chain the commands instead, like ``cd /tmp && ls``.
   ``bash`` syntax, like ``[[ ]]`` or ``source``, doesn't work: use ``bash -c '...'``.
 * A line that ends with ``\`` continues on the next line. An empty line runs the command.
-* ``Up`` and ``Down`` go through the previous commands.
+* ``Up`` and ``Down`` go through the previous commands. A command on several lines comes back as one line.
 
 The window waits for each command to end: see :ref:`Known issues`.
 Only run commands that end on their own: ``ros2 topic echo --once``, ``ros2 topic info``, ``ros2 param get``...
@@ -83,6 +83,3 @@ The type is saved when ``rqt_shell`` closes, and restored the next time.
   Commands that wait for input, like ``cat`` without a file, read the standard input of the terminal that started ``rqt_shell``.
 * ``XTerm`` and ``SpyderShell`` can't be used: they need Qt 4, even when ``xterm`` is installed.
 * ``--init-script`` is ignored with ``SimpleShell``, without a warning.
-* ``Ctrl+A`` selects all the text of the window. Typing then replaces the prompt and the previous output,
-  and the next command loses its first two characters: ``ros2 node list`` runs ``s2 node list``.
-* After a command on several lines, ``Up`` recalls only its last line.
