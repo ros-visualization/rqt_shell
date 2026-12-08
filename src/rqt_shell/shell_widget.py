@@ -46,3 +46,6 @@ class ShellWidget(QWidget):
             raise Exception(f'ShellWidget UI File was not found at {ui_file}')
         loadUi(ui_file, self, {'ShellTextEdit': ShellTextEdit})
         self.setObjectName('ShellWidget')
+
+    def shutdown(self):
+        self.shell.shutdown()

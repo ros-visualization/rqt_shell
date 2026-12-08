@@ -25,7 +25,7 @@ The window shows a ``$`` prompt. Click in it to type.
 2. Inspect the talker
 ---------------------
 
-Type each command and press ``Enter``. The output appears when the command ends:
+Type each command and press ``Enter``. The output appears while the command runs:
 
 .. code-block:: console
 
@@ -39,7 +39,7 @@ Type each command and press ``Enter``. The output appears when the command ends:
    data: 'Hello World: 21'
    ---
 
-``ros2 topic hz`` never ends on its own: the window would freeze. Stop it after 3 seconds with ``timeout``:
+``ros2 topic hz`` never ends on its own: stop it with ``Ctrl+C``, or after 3 seconds with ``timeout``:
 
 .. code-block:: console
 
