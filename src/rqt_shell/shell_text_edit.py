@@ -39,6 +39,13 @@ class ShellTextEdit(ConsoleTextEdit):
         super().__init__(parent)
         self._add_prompt()
 
+    def _get_history_entry(self, command):
+        """Recall a command on several lines as one line, without the backslashes."""
+        lines = [line.strip() for line in command.splitlines()]
+        return ' '.join(
+            line[:-len(self._multi_line_char)].rstrip() if line.endswith(self._multi_line_char)
+            else line for line in lines if line)
+
     def _exec_code(self, code):
         try:
             self._pipe = subprocess.Popen([code], shell=True, stdout=subprocess.PIPE,

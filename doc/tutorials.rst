@@ -72,7 +72,8 @@ Set it, on two lines: end the first line with ``\``, and press ``Enter`` on the 
    $ ros2 param get /talker use_sim_time
    Boolean value is: True
 
-Press ``Up`` to recall the previous commands.
+Press ``Up`` to recall the previous commands: the ``ros2 param set`` command comes back as one line,
+``ros2 param set /talker use_sim_time true``.
 
 .. image:: images/tutorial.png
    :alt: rqt_shell with the output of the steps 2 and 3
