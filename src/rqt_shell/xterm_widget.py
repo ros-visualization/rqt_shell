@@ -29,33 +29,69 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 import os
+import shlex
+import tempfile
 
 from python_qt_binding.QtCore import QProcess, QTimer, qWarning, Signal
-from python_qt_binding.QtGui import QX11EmbedContainer
-from python_qt_binding.QtWidgets import QApplication
+from python_qt_binding.QtGui import QGuiApplication, QWindow
+from python_qt_binding.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 
-class XTermWidget(QX11EmbedContainer):
+class XTermWidget(QWidget):
+    """
+    An xterm embedded in the window, on X11.
+
+    xterm writes the id of its window to a file, then the window is embedded
+    with QWidget.createWindowContainer(), which also resizes it with the widget.
+    """
+
     xterm_cmd = '/usr/bin/xterm'
     close_signal = Signal()
 
     def __init__(self, parent=None, script_path=None):
-        # possible use os to do better justice to script path??
-        if script_path:
-            self.xterm_cmd += \
-                f" -e $SHELL -c 'source {os.path.abspath(script_path)}; $SHELL'"
         super().__init__(parent)
         self.setObjectName('XTermWidget')
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        fd, self._window_id_file = tempfile.mkstemp(prefix='rqt_shell_xterm_')
+        os.close(fd)
+        os.unlink(self._window_id_file)
+
+        # The shell of the user, after the init script if there is one
+        shell = 'exec "${SHELL:-/bin/sh}"'
+        if script_path:
+            shell = f'. {shlex.quote(os.path.abspath(script_path))}; {shell}'
+        command = (f'echo "$WINDOWID" > {shlex.quote(self._window_id_file)}; '
+                   f'exec "${{SHELL:-/bin/sh}}" -c {shlex.quote(shell)}')
+
         self._process = QProcess(self)
         self._process.finished.connect(self.close_signal)
-        # let the widget finish init before embedding xterm
-        QTimer.singleShot(100, self._embed_xterm)
+        self._process.start(self.xterm_cmd, ['-e', '/bin/sh', '-c', command])
+        if not self._process.waitForStarted():
+            qWarning(f"failed to execute '{self.xterm_cmd}'")
+            return
+
+        self._attempts_left = 50
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self._embed_xterm)
+        self._timer.start(100)
 
     def _embed_xterm(self):
-        args = ['-into', str(self.winId())]
-        self._process.start(self.xterm_cmd, args)
-        if self._process.error() == QProcess.ProcessError.FailedToStart:
-            qWarning(f"failed to execute '{self.xterm_cmd}'")
+        try:
+            with open(self._window_id_file) as f:
+                window_id = int(f.read())
+        except (OSError, ValueError):
+            self._attempts_left -= 1
+            if self._attempts_left <= 0:
+                self._timer.stop()
+                qWarning('xterm did not start')
+            return
+        self._timer.stop()
+        os.unlink(self._window_id_file)
+        container = QWidget.createWindowContainer(QWindow.fromWinId(window_id), self)
+        self.layout().addWidget(container)
+        container.setFocus()
 
     def shutdown(self):
         self._process.kill()
@@ -63,10 +99,13 @@ class XTermWidget(QX11EmbedContainer):
 
 
 def is_xterm_available():
-    return os.path.isfile(XTermWidget.xterm_cmd)
+    # Embedding a window from another process only works on X11
+    return (os.path.isfile(XTermWidget.xterm_cmd) and
+            QGuiApplication.platformName() == 'xcb')
 
 
 if __name__ == '__main__':
     app = QApplication([])
     xt = XTermWidget()
+    xt.show()
     app.exec()
