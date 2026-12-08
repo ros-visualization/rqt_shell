@@ -40,7 +40,8 @@ source ROS 2, and set ``ROS_DOMAIN_ID`` if needed, before starting it.
 -------------------
 
 Type a command after the ``$`` prompt and press ``Enter``.
-When the command ends, its output is shown: the standard output in blue, and the errors in red.
+Its output is shown while it runs: the standard output in blue, and the errors in red.
+The prompt comes back when the command ends. ``Ctrl+C`` stops it.
 
 * Each command runs in a new ``/bin/sh``, not in ``bash``, in the directory where ``rqt_shell`` was started.
   So ``cd``, ``export`` and variables don't last to the next command: chain the commands instead, like ``cd /tmp && ls``.
@@ -48,10 +49,11 @@ When the command ends, its output is shown: the standard output in blue, and the
 * A line that ends with ``\`` continues on the next line. An empty line runs the command.
 * ``Up`` and ``Down`` go through the previous commands.
 
-The window waits for each command to end: see :ref:`Known issues`.
-Only run commands that end on their own: ``ros2 topic echo --once``, ``ros2 topic info``, ``ros2 param get``...
-For commands that never end, like ``ros2 topic hz``, use ``timeout``: ``timeout -s INT 3 ros2 topic hz /chatter``.
+Commands that never end, like ``ros2 topic echo`` or ``ros2 topic hz``, run until ``Ctrl+C``.
+To stop them after some time, use ``timeout``: ``timeout -s INT 3 ros2 topic hz /chatter``.
 ``-s INT`` stops them like ``Ctrl+C`` does, without the error that the default signal prints.
+
+Commands can't read any input: a command that reads its standard input, like ``cat`` without a file, gets nothing and ends.
 
 3. Shell types
 --------------
@@ -78,9 +80,6 @@ The type is saved when ``rqt_shell`` closes, and restored the next time.
 5. Known issues
 ---------------
 
-* The whole window freezes while a command runs, and the output is only shown when it ends.
-  A command that never ends, like ``ros2 topic echo /chatter``, freezes ``rqt_shell`` until it is closed.
-  Commands that wait for input, like ``cat`` without a file, read the standard input of the terminal that started ``rqt_shell``.
 * ``XTerm`` and ``SpyderShell`` can't be used: they need Qt 4, even when ``xterm`` is installed.
 * ``--init-script`` is ignored with ``SimpleShell``, without a warning.
 * ``Ctrl+A`` selects all the text of the window. Typing then replaces the prompt and the previous output,
