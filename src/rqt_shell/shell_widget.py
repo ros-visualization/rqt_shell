@@ -45,4 +45,5 @@ class ShellWidget(QWidget):
         if not os.path.exists(ui_file):
             raise Exception(f'ShellWidget UI File was not found at {ui_file}')
         loadUi(ui_file, self, {'ShellTextEdit': ShellTextEdit})
+        self.shell.set_script_path(script_path)
         self.setObjectName('ShellWidget')
