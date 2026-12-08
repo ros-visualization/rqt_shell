@@ -41,37 +41,24 @@ try:
 except ImportError:
     XTermWidget = None
     _has_xterm = False
-try:
-    from rqt_shell.spyder_shell_widget import SpyderShellWidget
-    _has_spyderlib = True
-except ImportError:
-    SpyderShellWidget = None
-    _has_spyderlib = False
 
 
 class Shell(Plugin):
     """Plugin providing an interactive shell."""
 
-    # shell types in order of priority
+    # shell types, the first one is the default
     shell_types = [
-        {
-            'title': 'XTerm',
-            'widget_class': XTermWidget,
-            'description':
-                'Fully functional embedded XTerm (needs xterm, only works on X11 with Qt 4).',
-            'enabled': _has_xterm,
-        },
-        {
-            'title': 'SpyderShell',
-            'widget_class': SpyderShellWidget,
-            'description': 'Advanced shell (needs spyderlib, only works with Qt 4).',
-            'enabled': _has_spyderlib,
-        },
         {
             'title': 'SimpleShell',
             'widget_class': ShellWidget,
             'description': 'Simple shell for executing non-interactive finite commands.',
             'enabled': True,
+        },
+        {
+            'title': 'XTerm',
+            'widget_class': XTermWidget,
+            'description': 'Fully functional embedded XTerm (needs xterm, only works on X11).',
+            'enabled': _has_xterm,
         },
     ]
 
@@ -97,9 +84,10 @@ class Shell(Plugin):
                            Always export any variables you intend on using in $SHELL")
 
     def _switch_shell_widget(self):
-        # check for available shell type
-        while not self.shell_types[self._shell_type_index]['enabled']:
-            self._shell_type_index += 1
+        # use the default shell type if the saved one is unknown or not available
+        if (not 0 <= self._shell_type_index < len(self.shell_types) or
+                not self.shell_types[self._shell_type_index]['enabled']):
+            self._shell_type_index = 0
         selected_shell = self.shell_types[self._shell_type_index]
 
         if self._widget is not None:
