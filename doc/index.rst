@@ -71,7 +71,8 @@ The type is saved when ``rqt_shell`` closes, and restored the next time.
 -----------------------
 
 * ``-i SCRIPT``, ``--init-script SCRIPT``: a script to source before starting the shell.
-  It is only used by ``XTerm`` and ``SpyderShell``: with ``SimpleShell``, it is ignored (see :ref:`Known issues`).
+  With ``SimpleShell``, it is sourced before each command, since each command runs in a new shell:
+  with ``export ROBOT=arm`` in the script, ``echo $ROBOT`` prints ``arm``.
 
 .. _Known issues:
 
@@ -82,7 +83,6 @@ The type is saved when ``rqt_shell`` closes, and restored the next time.
   A command that never ends, like ``ros2 topic echo /chatter``, freezes ``rqt_shell`` until it is closed.
   Commands that wait for input, like ``cat`` without a file, read the standard input of the terminal that started ``rqt_shell``.
 * ``XTerm`` and ``SpyderShell`` can't be used: they need Qt 4, even when ``xterm`` is installed.
-* ``--init-script`` is ignored with ``SimpleShell``, without a warning.
 * ``Ctrl+A`` selects all the text of the window. Typing then replaces the prompt and the previous output,
   and the next command loses its first two characters: ``ros2 node list`` runs ``s2 node list``.
 * After a command on several lines, ``Up`` recalls only its last line.

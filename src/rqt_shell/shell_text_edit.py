@@ -28,6 +28,8 @@
 # ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
+import os
+import shlex
 import subprocess
 
 from qt_gui_py_common.console_text_edit import ConsoleTextEdit
@@ -37,9 +39,16 @@ class ShellTextEdit(ConsoleTextEdit):
 
     def __init__(self, parent=None, script_path=None):
         super().__init__(parent)
+        self.set_script_path(script_path)
         self._add_prompt()
 
+    def set_script_path(self, script_path):
+        """Source this script before each command: each command runs in a new shell."""
+        self._script_path = os.path.abspath(script_path) if script_path else None
+
     def _exec_code(self, code):
+        if self._script_path:
+            code = f'. {shlex.quote(self._script_path)}; {code}'
         try:
             self._pipe = subprocess.Popen([code], shell=True, stdout=subprocess.PIPE,
                                           stderr=subprocess.PIPE, universal_newlines=True)

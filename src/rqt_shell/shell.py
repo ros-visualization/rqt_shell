@@ -92,9 +92,9 @@ class Shell(Plugin):
     def add_arguments(parser):
         group = parser.add_argument_group('Options for rqt_shell plugin')
         group.add_argument('-i', '--init-script',
-                           help="Executes this script before staring a $SHELL subshell.  \
-                           Doesn't work for SimpleShell. \
-                           Always export any variables you intend on using in $SHELL")
+                           help='Executes this script before staring a $SHELL subshell, \
+                           or before each command with SimpleShell. \
+                           Always export any variables you intend on using in $SHELL')
 
     def _switch_shell_widget(self):
         # check for available shell type
