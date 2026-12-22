@@ -59,11 +59,12 @@ For commands that never end, like ``ros2 topic hz``, use ``timeout``: ``timeout 
 The gear button in the title bar chooses the type of shell:
 
 .. image:: images/shell_options.png
-   :alt: The Shell Options dialog, with XTerm and SpyderShell disabled, and SimpleShell selected
+   :alt: The Shell Options dialog, with SimpleShell selected, and XTerm
 
-* ``XTerm``: an xterm embedded in the window. It needs Qt 4, and is always disabled today.
-* ``SpyderShell``: an interactive shell from ``spyderlib``. It needs Qt 4 and ``spyderlib``, and is always disabled today.
-* ``SimpleShell``: the shell described here. It is the only one that works.
+* ``SimpleShell``: the shell described here. It is the default.
+* ``XTerm``: an xterm embedded in the window, with the shell of the user (``$SHELL``):
+  interactive commands, ``Tab`` completion, ``cd`` and ``export`` work as in a terminal.
+  It needs ``xterm`` (``sudo apt install xterm``) and X11: it is disabled without them, like on Wayland.
 
 The type is saved when ``rqt_shell`` closes, and restored the next time.
 
@@ -71,7 +72,8 @@ The type is saved when ``rqt_shell`` closes, and restored the next time.
 -----------------------
 
 * ``-i SCRIPT``, ``--init-script SCRIPT``: a script to source before starting the shell.
-  It is only used by ``XTerm`` and ``SpyderShell``: with ``SimpleShell``, it is ignored (see :ref:`Known issues`).
+  It is only used by ``XTerm``: with ``SimpleShell``, it is ignored (see :ref:`Known issues`).
+  Export the variables it sets, like ``export ROBOT=arm``, to have them in the shell.
 
 .. _Known issues:
 
@@ -81,7 +83,6 @@ The type is saved when ``rqt_shell`` closes, and restored the next time.
 * The whole window freezes while a command runs, and the output is only shown when it ends.
   A command that never ends, like ``ros2 topic echo /chatter``, freezes ``rqt_shell`` until it is closed.
   Commands that wait for input, like ``cat`` without a file, read the standard input of the terminal that started ``rqt_shell``.
-* ``XTerm`` and ``SpyderShell`` can't be used: they need Qt 4, even when ``xterm`` is installed.
 * ``--init-script`` is ignored with ``SimpleShell``, without a warning.
 * ``Ctrl+A`` selects all the text of the window. Typing then replaces the prompt and the previous output,
   and the next command loses its first two characters: ``ros2 node list`` runs ``s2 node list``.
